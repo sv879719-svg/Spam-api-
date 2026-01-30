@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Spam Invite Ultra UI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    /* Reset */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: #111827;
+      padding: 25px;
+      border-radius: 15px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 0 25px #22c55e70;
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 24px;
+      color: #22c55e;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      margin-bottom: 15px;
+      font-size: 16px;
+      background: #0f172a;
+      color: #fff;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: linear-gradient(90deg,#22c55e,#16a34a);
+      color: #111827;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #22c55e;
+    }
+
+    button:disabled {
+      background: #334155;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      border: 4px solid #334155;
+      border-top: 4px solid #22c55e;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      margin-right: 8px;
+      animation: spin 1s linear infinite;
+    }
+
+    pre {
+      background: #0f172a;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 15px;
+      max-height: 220px;
+      overflow-y: auto;
+      font-size: 13px;
+      border: 1px solid #334155;
+    }
+
+    .success { color: #22c55e; }
+    .error { color: #ef4444; }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: translateY(-20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Mobile-friendly */
+    @media (max-width: 480px) {
+      .container { padding: 20px; }
+      input, button { font-size: 15px; }
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🚀 Spam Invite Panel</h1>
+
+  <input type="text" id="uid" placeholder="Enter UID">
+
+  <button id="spamBtn" onclick="sendSpam()">
+    Hit API
+  </button>
+
+  <pre id="result">Result will appear here...</pre>
+</div>
+
+<script>
+let historyUIDs = [];
+
+function sendSpam() {
+  const uidInput = document.getElementById("uid");
+  const uid = uidInput.value.trim();
+  const resultBox = document.getElementById("result");
+  const btn = document.getElementById("spamBtn");
+
+  if (!uid) {
+    resultBox.innerHTML = "❌ <strong>UID required!</strong>";
+    return;
+  }
+
+  // Add to history
+  if(!historyUIDs.includes(uid)) historyUIDs.push(uid);
+
+  // Disable button & show loading
+  btn.disabled = true;
+  btn.innerHTML = `<div class="spinner"></div> Sending... 🚀`;
+
+  const apiUrl = `http://127.0.0.1:3000/spam?uid={UID}`;
+
+  fetch(apiUrl)
+    .then(res => res.json())
+    .then(data => {
+      btn.disabled = false;
+      btn.innerHTML = "Hit API";
+
+      // Pretty print JSON with emoji
+      let formatted = JSON.stringify(data, null, 2);
+      let emoji = formatted.includes("error") ? "❌" : "✅";
+      resultBox.innerHTML = `${emoji} ${formatted}`;
+    })
+    .catch(err => {
+      btn.disabled = false;
+      btn.innerHTML = "Hit API";
+      resultBox.innerHTML = "❌ <strong>Error: API not responding</strong>";
+    });
+}
+</script>
+
+</body>
+</html>
